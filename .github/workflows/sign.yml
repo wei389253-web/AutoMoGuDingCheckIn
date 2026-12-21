@@ -1,0 +1,27 @@
+name: 工学云自动签到
+on:
+  schedule:
+    - cron: '30 0 * * *'
+    - cron: '30 5 * * *'
+    - cron: '30 10 * * *'
+  workflow_dispatch:
+env:
+  TZ: Asia/Shanghai
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+      - name: 写入配置
+        env:
+          USER_CONFIG: ${{ secrets.USER_CONFIG }}
+        run: |
+          mkdir -p user
+          printf '%s' "$USER_CONFIG" > user/me.json
+      - name: 执行签到
+        run: python main.py --file me
